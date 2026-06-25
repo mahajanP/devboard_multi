@@ -1,0 +1,44 @@
+#Multistage docker file poword by prakash mahajan 
+
+#stage 1 (Builder stage) - used to build the packages & app 
+#stage 1 build the code
+
+
+FROM node:24 as builder
+
+#stage 2 
+
+#This will create a folder app and make it as pwd 
+WORKDIR /app
+
+#This will copy all the code 
+COPY . .
+
+#This will install all the packages
+RUN npm install 
+
+#this will created a folder called /dsk (app/disk) (keep one disk folder)
+RUN npm run build 
+
+#-------------------------------STAGE 1 COMPATED---------------------------
+
+#Stage 2 (runner stage) - used to run the appliation from the builder stage
+#stage 2 run the code 
+
+FROM node:24-alpine AS runner 
+
+WORKDIR /app
+
+COPY package.json .
+
+RUN npm install -g vite
+
+COPY --from=builder /app/disk  ./dist
+
+EXPOSE 4173
+
+CMD ["npm","run","preview","--","--host","0.0.0.0","4173"]
+
+#for run this use below command 
+#docker build -t devboard-fronted-multi-stage . -f Dockerfile-multistage
+
